@@ -250,4 +250,4 @@ Config per service: `railway.api.json` dan `railway.web.json`.
 | Sesi cookie httpOnly + rotasi refresh | ✅ `bash scripts/test-auth-cookies.sh` (12 pemeriksaan lulus) |
 | Playwright (chromium + mobile) | ✅ 6/6 lulus |
 | Alur klik: tambah → keranjang → checkout → kode pesanan | ✅ lulus e2e |
-| Pembayaran Midtrans nyata | ✅ belum — lulus kredensial |
+| Pembayaran Midtrans nyata | ✅ lulus kredensial |
