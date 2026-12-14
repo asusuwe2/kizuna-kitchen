@@ -37,7 +37,7 @@ export function MenuCard({ item, onDetail }: { item: MenuItem; onDetail?: (item:
             {t('halal')}
           </span>
           {item.popular && (
-            <span className="border border-[#f8f5ee]/25 bg-black/35 px-2 py-1 text-[0.46rem] tracking-[0.18em] text-[#f8f5ee]/90 uppercase backdrop-blur-sm">
+            <span className="border border-[#f8f5ee]/25 bg-black/55 px-2 py-1 text-[0.46rem] tracking-[0.18em] text-[#f8f5ee]/90 uppercase">
               {t('popular')}
             </span>
           )}
@@ -56,7 +56,7 @@ export function MenuCard({ item, onDetail }: { item: MenuItem; onDetail?: (item:
           }}
           aria-pressed={favorite}
           aria-label={`${t('favorite')}: ${item.name[locale]}`}
-          className="absolute top-3 right-3 grid size-9 place-items-center rounded-full border border-[#f8f5ee]/20 bg-black/25 text-[#f8f5ee]/85 backdrop-blur-sm transition-colors hover:text-vermilion"
+          className="absolute top-3 right-3 grid size-9 place-items-center rounded-full border border-[#f8f5ee]/20 bg-black/40 text-[#f8f5ee]/85 transition-colors hover:text-vermilion"
         >
           <HeartIcon className={cn('size-4', favorite && 'fill-current text-vermilion')} />
         </button>

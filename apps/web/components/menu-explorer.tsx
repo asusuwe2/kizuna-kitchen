@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
@@ -59,11 +59,14 @@ export function MenuExplorer() {
     window.history.replaceState({}, '', window.location.pathname);
   }, []);
 
+  // Typing stays responsive: filtering the full catalogue runs at low priority.
+  const deferredQuery = useDeferredValue(query);
+
   const filtered = useMemo(() => {
     let items = data.slice();
     if (category !== 'all') items = items.filter((item) => item.cat === category);
-    if (query.trim()) {
-      const needle = query.toLowerCase();
+    if (deferredQuery.trim()) {
+      const needle = deferredQuery.toLowerCase();
       items = items.filter((item) =>
         (item.name[locale] + ' ' + item.name.ja + ' ' + item.desc[locale]).toLowerCase().includes(needle)
       );
@@ -73,7 +76,7 @@ export function MenuExplorer() {
     else if (sort === 'name') items.sort((a, b) => a.name[locale].localeCompare(b.name[locale]));
     else items.sort((a, b) => Number(b.popular) - Number(a.popular));
     return items;
-  }, [data, category, query, sort, locale]);
+  }, [data, category, deferredQuery, sort, locale]);
 
   // Sideways rows: one rail per category, in catalogue order.
   const groups = useMemo(() => {
@@ -184,9 +187,9 @@ export function MenuExplorer() {
             <p className="mt-1 text-sm text-muted-foreground">{t('emptyHint')}</p>
           </div>
         ) : (
-          <div key={`${category}-${query}-${sort}`} className="mt-9 animate-[rise_500ms_cubic-bezier(0.22,1,0.36,1)] space-y-11">
+          <div key={`${category}-${sort}`} className="mt-9 animate-[rise_500ms_cubic-bezier(0.22,1,0.36,1)] space-y-11">
             {groups.map((group) => (
-              <section key={group.id} aria-label={group.label}>
+              <section key={group.id} aria-label={group.label} className="[content-visibility:auto] [contain-intrinsic-size:auto_420px]">
                 <div className="mb-4 flex items-baseline justify-between gap-4">
                   <h2 className="font-serif text-[1.35rem] leading-none">{group.label}</h2>
                   <span className="text-[0.58rem] tracking-[0.2em] text-muted-foreground uppercase">
