@@ -47,8 +47,23 @@ export class OrdersService {
       if (Object.keys(saved).length) console.log(`[kizuna:orders] ${Object.keys(saved).length} pesanan dimuat dari file.`);
       return;
     }
-    this.db = createDatabase(url).db;
+    const { client, db } = createDatabase(url);
+    this.db = db;
     console.log('[kizuna:orders] Memakai Postgres/Supabase.');
+    // Idempotent: menu ids are catalog slugs ('gyu-tataki'), not UUIDs.
+    void (async () => {
+      try {
+        await client.unsafe('ALTER TABLE order_items DROP CONSTRAINT IF EXISTS order_items_menu_id_menus_id_fk');
+        await client.unsafe(
+          "DO $$ BEGIN IF (SELECT data_type FROM information_schema.columns WHERE table_name='order_items' AND column_name='menu_id') = 'uuid' THEN ALTER TABLE order_items ALTER COLUMN menu_id TYPE varchar(80) USING menu_id::text; END IF; END $$"
+        );
+        await client.unsafe('ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method varchar(80)');
+        await client.unsafe('ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_type varchar(40)');
+        console.log('[kizuna:orders] skema order_items.menu_id diverifikasi.');
+      } catch (error) {
+        console.error('[kizuna:orders] migrasi menu_id gagal', error);
+      }
+    })();
   }
 
   /** Simpan pesanan ke file saat tidak memakai database. */
