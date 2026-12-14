@@ -48,7 +48,6 @@ const registerSchema = z.object({
   email: emailSchema,
   username,
   password: z.string().min(8, 'Kata sandi minimal 8 karakter.').max(128),
-  code: otpSchema,
   name: z.string().trim().min(2).max(120).optional()
 });
 const loginSchema = z.object({
@@ -439,11 +438,6 @@ export class CustomerAuthService {
     }
     if (await this.usernameTaken(input.username)) {
       throw new ConflictException('Username sudah dipakai. Pilih yang lain.');
-    }
-
-    const valid = await this.verifyOtp(address, 'register', input.code);
-    if (!valid) {
-      throw new UnauthorizedException('Kode verifikasi tidak sesuai atau sudah kedaluwarsa.');
     }
 
     const record = await this.createAccount({
