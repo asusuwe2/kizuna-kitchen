@@ -396,7 +396,7 @@ export const orders = pgTable(
 export const orderItems = pgTable('order_items', {
   id: uuid('id').defaultRandom().primaryKey(),
   orderId: uuid('order_id').references(() => orders.id).notNull(),
-  menuId: uuid('menu_id').references(() => menus.id).notNull(),
+  menuId: varchar('menu_id', { length: 80 }).notNull(),
   quantity: integer('quantity').default(1).notNull(),
   unitPrice: integer('unit_price').notNull(),
   notes: text('notes'),
