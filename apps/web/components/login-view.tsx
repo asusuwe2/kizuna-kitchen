@@ -166,10 +166,6 @@ export function LoginView() {
       setError(t('passwordMatch'));
       return;
     }
-    if (!otpSchema.safeParse(otp.join('')).success) {
-      setError(t('otpError'));
-      return;
-    }
     setError(null);
     setBusy(true);
     try {
@@ -179,8 +175,7 @@ export function LoginView() {
           name: username.trim(),
           username: username.trim(),
           email: email.trim(),
-          password,
-          code: otp.join('')
+          password
         }
       });
       setMember(account);
@@ -340,32 +335,10 @@ export function LoginView() {
                     const next = event.target.value;
                     setEmail(next);
                     setError(null);
-                    if (!codeSent || !sentTo) return;
-                    if (next.trim().toLowerCase() !== sentTo.trim().toLowerCase()) {
-                      setCodeSent(false);
-                      setOtp(Array(6).fill(''));
-                    }
                   }}
                   placeholder="nama@email.com"
                 />
               </div>
-            </div>
-            <div className="rounded-[0.3rem] border border-border bg-secondary/30 p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[0.66rem] leading-5 text-muted-foreground">
-                  {codeSent ? `${t('otpHint')} ${email}` : sentTo ? t('emailChanged') : t('emailHint')}
-                </p>
-                <Button type="button" variant="outline" size="sm" disabled={!ready || busy} onClick={sendCode}>
-                  {codeSent ? t('resend') : t('sendCode')}
-                </Button>
-              </div>
-              {codeSent && (
-                <div className="mt-3 space-y-2">
-                  <Label>{t('otpLabel')}</Label>
-                  <OtpInput value={otp} onChange={setOtp} />
-                  <p className="text-[0.62rem] leading-5 text-muted-foreground">{t('resendHint')}</p>
-                </div>
-              )}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <PasswordField
@@ -394,7 +367,7 @@ export function LoginView() {
               />
             </div>
             {error && <p className="text-[0.7rem] text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={!ready || busy || !codeSent}>
+            <Button type="submit" className="w-full" disabled={!ready || busy}>
               {busy ? t('creating') : t('submitSignup')}
             </Button>
             <p className="text-[0.64rem] leading-5 text-muted-foreground">{t('terms')}</p>
