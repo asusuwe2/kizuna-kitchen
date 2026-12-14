@@ -60,6 +60,27 @@ export class PaymentsService {
     return createHash('sha512').update(raw).digest('hex') === payload.signature_key;
   }
 
+  /** Midtrans requires sum(price * quantity) of item_details to equal gross_amount. */
+  private buildItemDetails(order: NonNullable<Awaited<ReturnType<OrdersService['get']>>>) {
+    const items: { id: string; price: number; quantity: number; name: string }[] = order.lines.map((line) => ({
+      id: line.id,
+      price: Math.round(line.price),
+      quantity: line.qty,
+      name: line.name.slice(0, 50)
+    }));
+    const t = order.totals;
+    const extras = [
+      { id: 'tax', name: 'Pajak', price: Math.round(t.tax) },
+      { id: 'service', name: 'Service charge', price: Math.round(t.service) },
+      { id: 'discount', name: 'Diskon', price: -Math.round((t.promoDiscount ?? 0) + (t.pointsDiscount ?? 0)) }
+    ];
+    for (const extra of extras) if (extra.price !== 0) items.push({ ...extra, quantity: 1 });
+    const sum = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const diff = order.totals.total - sum;
+    if (diff !== 0) items.push({ id: 'rounding', name: 'Pembulatan', price: diff, quantity: 1 });
+    return items;
+  }
+
   async createSnapTransaction(body: { orderId?: string; finishUrl?: string }) {
     this.assertConfigured();
     if (!body.orderId) throw new BadRequestException('orderId wajib diisi.');
@@ -78,7 +99,9 @@ export class PaymentsService {
         ? 'https://app.midtrans.com/snap/v1/transactions'
         : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
-    const response = await fetch(endpoint, {
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -87,15 +110,10 @@ export class PaymentsService {
       },
       body: JSON.stringify({
         transaction_details: { order_id: order.id, gross_amount: order.totals.total },
-        item_details: order.lines.map((line) => ({
-          id: line.id,
-          price: line.price,
-          quantity: line.qty,
-          name: line.name.slice(0, 50)
-        })),
+        item_details: this.buildItemDetails(order),
         customer_details: {
-          first_name: order.customer.name.slice(0, 50),
-          email: order.customer.email
+          first_name: (order.customer.name || 'Tamu').slice(0, 50),
+          ...(order.customer.email ? { email: order.customer.email } : {})
         },
         enabled_payments: enabledPayments,
         ...(finishUrl
@@ -108,7 +126,11 @@ export class PaymentsService {
             }
           : {})
       })
-    });
+      });
+    } catch (error) {
+      console.error('[kizuna:midtrans] fetch failed', error);
+      throw new HttpException({ error: 'midtrans_unreachable', message: 'Midtrans tidak dapat dihubungi.' }, 502);
+    }
 
     if (!response.ok) {
       const detail = await response.text();
