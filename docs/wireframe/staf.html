@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Wireframe — Portal staf outlet</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="crumb"><a href="index.html">Ikhtisar</a> · <a href="pelanggan.html">Situs pelanggan</a> · Portal staf outlet · <a href="hq.html">Portal HQ</a></p>
+<h1>2. Portal staf outlet</h1>
+<p class="meta">9 layar · rute /[locale]/staff · menu dibatasi per peran · desktop 1180</p>
+<p class="note">
+Semua layar memakai kerangka yang sama: menu kiri, bilah atas, isi. Menu yang tampil bergantung peran
+(waiter, kasir, chef, inventory, manajer, finance, staf).
+</p>
+
+<!-- ============================ B0 KERANGKA ============================ -->
+<h2 id="b0">B0 · Kerangka portal (shell)</h2>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff</div>
+  <div class="row" style="gap:0;min-height:330px">
+    <div class="sb">
+      <div class="bx flat small" style="font-weight:600">絆 Kizuna · Outlet</div>
+      <div class="grp">Operasional</div>
+      <div class="sbi on">Ringkasan outlet</div>
+      <div class="sbi">POS &amp; meja</div>
+      <div class="sbi">Kitchen display</div>
+      <div class="sbi">Kasir &amp; pembayaran</div>
+      <div class="sbi">Laporan keuangan</div>
+      <div class="sbi">Inventory &amp; PO</div>
+      <div class="sbi">Manajemen outlet</div>
+      <div class="grp">Saya</div>
+      <div class="sbi">Self-service saya</div>
+      <div class="sbi">Jadwal saya</div>
+      <div class="sbi">Ganti PIN</div>
+      <div class="bx dash small" style="margin-top:auto">Menu mengikuti peran. Contoh: chef hanya melihat Kitchen display + self-service.</div>
+    </div>
+    <div class="grow">
+      <div class="topbar">
+        <div class="row-s"><b class="small">Gion · KZ-GI</b><span class="tag">Shift pagi 10.00–18.00</span><span class="tag">Kas terbuka</span></div>
+        <div class="row-s"><span class="chip small">🔔 3</span><span class="chip small">ID ▾</span><span class="avatar"></span><span class="small">Rina · Waiter</span><span class="small muted">Keluar</span></div>
+      </div>
+      <div class="pad">
+        <div class="bx dash" style="height:230px;display:grid;place-items:center"><div class="center small">isi modul (lihat layar B1–B9)<br><span class="muted">lebar isi 968 · jarak 12</span></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Perilaku:</b> menu kiri bisa diciutkan. Peringatan tiket siap muncul sebagai bilah di atas isi (semua modul). Sesi habis → dialog "Sesi berakhir, masuk lagi".</p>
+
+<!-- ============================ B1 DASHBOARD ============================ -->
+<h2 id="b1">B1 · Ringkasan outlet</h2>
+<p class="meta">peran: manajer (dan owner melihat ringkas)</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=dashboard</div>
+  <div class="pad">
+    <div class="row-s" style="justify-content:space-between"><b>Ringkasan outlet — Gion</b><div class="row-s"><span class="chip">Hari ini</span><span class="chip on">7 hari</span><span class="chip">Bulan</span></div></div>
+    <div class="grid4" style="margin-top:10px">
+      <div class="kpi"><span class="small muted">Omzet hari ini</span><b>Rp 24,8 jt</b><span class="small">▲ 12% vs kemarin</span></div>
+      <div class="kpi"><span class="small muted">Pesanan</span><b>186</b><span class="small">42 dine-in · 88 takeaway</span></div>
+      <div class="kpi"><span class="small muted">Tamu</span><b>412</b><span class="small">rata-rata 2,2 / meja</span></div>
+      <div class="kpi"><span class="small muted">Target harian</span><b>83%</b><span class="small">Rp 30 jt</span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Omzet per jam</div><div class="img" style="height:120px;margin-top:6px">grafik batang 10.00–22.00</div></div>
+      <div class="bx" style="width:330px"><div class="meta">Status meja</div>
+        <div class="grid3" style="margin-top:8px">
+          <div class="bx flat center small">M1<br><span class="tag">Terisi</span></div><div class="bx flat center small">M2<br><span class="tag">Kosong</span></div><div class="bx flat center small">M3<br><span class="tag">Reservasi</span></div>
+          <div class="bx flat center small">M4<br><span class="tag">Terisi</span></div><div class="bx flat center small">M5<br><span class="tag">Kosong</span></div><div class="bx flat center small">M6<br><span class="tag">Kosong</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Menunggu persetujuan</div><table class="wt"><tr><th>Jenis</th><th>Oleh</th><th>Nilai</th><th></th></tr><tr><td>Void pesanan</td><td>Kasir Dita</td><td>Rp 320.000</td><td><span class="btn sm">Tinjau</span></td></tr><tr><td>Refund</td><td>Kasir Dita</td><td>Rp 118.000</td><td><span class="btn sm">Tinjau</span></td></tr><tr><td>PO</td><td>Inventory Bagas</td><td>Rp 8.400.000</td><td><span class="btn sm">Tinjau</span></td></tr></table></div>
+      <div class="bx" style="width:330px"><div class="meta">Peringatan</div><div class="col-s small" style="margin-top:6px"><span>⚠ 3 bahan di bawah stok minimum</span><span>⚠ 2 bahan kedaluwarsa &lt; 3 hari</span><span>⚠ 5 tiket dapur &gt; 15 menit</span><span>⚠ 1 komplain pelanggan belum dijawab</span></div></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> 4 KPI, grafik omzet per jam, status meja, daftar persetujuan, daftar peringatan. Semua kartu membuka modul terkait saat diklik.</p>
+
+<!-- ============================ B2 POS ============================ -->
+<h2 id="b2">B2 · POS &amp; meja</h2>
+<p class="meta">peran: waiter, kasir, manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=pos</div>
+  <div class="pad-s">
+    <div class="row-s"><span class="chip on">Meja 4 · 4 tamu</span><span class="chip">Dine-in ▾</span><span class="chip">Waiter: Rina</span><span class="grow"></span><span class="chip">Daftar tunggu (3)</span><span class="chip">Reservasi (5)</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="col grow">
+        <div class="row-s"><div class="inp grow">🔍 Cari menu</div><span class="chip on">Ramen</span><span class="chip">Sushi</span><span class="chip">Donburi</span><span class="chip">Minuman</span></div>
+        <div class="grid4" style="margin-top:8px">
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Ramen Shoyu</div><div class="small muted">Rp 68.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Salmon Don</div><div class="small muted">Rp 95.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Veggie Udon</div><div class="small muted">Rp 52.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Yakitori</div><div class="small muted">Rp 41.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Chawanmushi</div><div class="small muted">Rp 32.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Matcha Latte</div><div class="small muted">Rp 28.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Otoro Nigiri</div><div class="small muted">Rp 120.000</div></div>
+          <div class="bx flat"><div class="img" style="height:64px">foto</div><div class="small">Mochi</div><div class="small muted">Rp 24.000</div></div>
+        </div>
+        <div class="bx dash small" style="margin-top:8px">Meja lain: pilih meja → pindah / gabung meja (M4+M5) / pecah tagihan</div>
+      </div>
+      <div class="col" style="width:380px">
+        <div class="bx"><div class="row-s" style="justify-content:space-between"><b class="small">Pesanan meja 4</b><span class="tag">Draft</span></div>
+          <div class="col-s" style="margin-top:8px">
+            <div class="row-s"><span class="small grow">2 × Ramen Shoyu</span><span class="small">136.000</span><span class="small muted">✕</span></div>
+            <div class="small muted">Catatan: tanpa bawang · alergi udang</div>
+            <div class="row-s"><span class="small grow">1 × Yakitori Set</span><span class="small">41.000</span><span class="small muted">✕</span></div>
+            <div class="row-s"><span class="small grow">1 × Matcha Latte</span><span class="small">28.000</span><span class="small muted">✕</span></div>
+          </div>
+          <hr class="sep">
+          <div class="row-s"><span class="small muted grow">Diskon</span><div class="inp" style="width:90px">Rp 0</div></div>
+          <div class="row-s" style="justify-content:space-between;margin-top:6px"><span class="small">Subtotal</span><span class="small">Rp 205.000</span></div>
+          <div class="row-s" style="justify-content:space-between"><span class="small muted">Pajak + service</span><span class="small">Rp 30.750</span></div>
+          <div class="row-s" style="justify-content:space-between"><b class="small">Total</b><b class="small">Rp 235.750</b></div>
+          <div class="btn wide" style="margin-top:10px">Kirim ke dapur</div>
+          <div class="row-s" style="margin-top:6px"><span class="btn g grow">Simpan</span><span class="btn g grow">Split bill</span><span class="btn g grow">Cetak</span></div>
+        </div>
+        <div class="bx dash small">Bila bahan kurang: tiket ditandai dan waiter melihat peringatan sebelum mengirim.</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Daftar tunggu</div><table class="wt"><tr><th>Nama</th><th>Tamu</th><th>Datang</th><th>Status</th></tr><tr><td>Budi</td><td>2</td><td>19.10</td><td><span class="tag">Menunggu</span></td></tr><tr><td>Sari</td><td>4</td><td>19.25</td><td><span class="tag">Duduk</span></td></tr></table></div>
+      <div class="bx grow"><div class="meta">Reservasi</div><table class="wt"><tr><th>Kode</th><th>Jam</th><th>Meja</th><th>Status</th></tr><tr><td>RSV-2211</td><td>19.30</td><td>M7</td><td><span class="tag">Terkonfirmasi</span></td></tr><tr><td>RSV-2212</td><td>20.00</td><td>—</td><td><span class="tag">Menunggu</span></td></tr></table></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> pemilih meja, tipe layanan, katalog menu + cari, keranjang pesanan (qty, catatan, alergi, diskon), total, tombol kirim ke dapur, split bill, daftar tunggu, reservasi.
+<b>Perilaku:</b> kirim → tiket masuk KDS dan status berubah. Item yang sudah dikirim tidak bisa diubah tanpa void.</p>
+
+<!-- ============================ B3 KDS ============================ -->
+<h2 id="b3">B3 · Kitchen display</h2>
+<p class="meta">peran: chef, manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=kds</div>
+  <div class="pad-s">
+    <div class="row-s"><span class="chip on">Semua stasiun</span><span class="chip">Hangat</span><span class="chip">Grill</span><span class="chip">Cold</span><span class="chip">Dessert</span><span class="grow"></span><span class="chip">Sold out</span><span class="chip">Suhu chiller</span><span class="chip">Prep list</span><span class="chip">Serah terima</span></div>
+    <div class="grid4" style="margin-top:10px">
+      <div class="bx flat"><div class="row-s" style="justify-content:space-between"><b class="small">Meja 4 · #T-118</b><span class="tag">04:12</span></div><div class="col-s small" style="margin-top:6px"><span>2 × Ramen Shoyu</span><span class="muted">tanpa bawang</span><span>1 × Yakitori</span></div><div class="small muted" style="margin-top:6px">Resep: shoyu tare 30ml, dashi 350ml…</div><div class="row-s" style="margin-top:8px"><span class="btn sm">Klaim</span><span class="btn g sm">Siap</span></div></div>
+      <div class="bx flat"><div class="row-s" style="justify-content:space-between"><b class="small">Meja 6 · #T-119</b><span class="tag">09:40</span></div><div class="col-s small" style="margin-top:6px"><span>1 × Salmon Don</span><span>2 × Chawanmushi</span></div><div class="small muted" style="margin-top:6px">Resep: …</div><div class="row-s" style="margin-top:8px"><span class="btn sm">Klaim</span><span class="btn g sm">Siap</span></div></div>
+      <div class="bx flat"><div class="row-s" style="justify-content:space-between"><b class="small">Takeaway · #T-120</b><span class="tag">15:05</span></div><div class="col-s small" style="margin-top:6px"><span>2 × Veggie Udon</span></div><div class="small muted" style="margin-top:6px">Lewat waktu target</div><div class="row-s" style="margin-top:8px"><span class="btn sm">Klaim</span><span class="btn g sm">Siap</span><span class="tag">Recall</span></div></div>
+      <div class="bx dash"><div class="meta">Tiket kosong</div><div class="small">"Tidak ada tiket. Dapur bersih."</div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Prep list harian</div><table class="wt"><tr><th>Bahan</th><th>Target</th><th>Selesai</th><th></th></tr><tr><td>Shoyu tare</td><td>3 L</td><td>3 L</td><td><span class="tag">✓</span></td></tr><tr><td>Dashi</td><td>10 L</td><td>6 L</td><td><span class="btn g sm">Centang</span></td></tr><tr><td>Chashu</td><td>2 kg</td><td>0 kg</td><td><span class="btn g sm">Centang</span></td></tr></table></div>
+      <div class="bx" style="width:380px"><div class="meta">Suhu &amp; waste</div><div class="row-s" style="margin-top:6px"><span class="small grow">Chiller 1</span><span class="tag">3,4 °C aman</span></div><div class="row-s"><span class="small grow">Freezer</span><span class="tag">−18 °C aman</span></div><div class="row-s"><span class="small grow">Catat waste</span><div class="inp" style="width:110px">Bahan ▾</div><div class="inp" style="width:90px">0,5 kg</div></div><div class="btn g sm" style="margin-top:6px">Simpan waste</div></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> filter stasiun, kartu tiket (meja/kode, timer, item, catatan, resep), tombol klaim/siap/recall, prep list, suhu, waste, sold out, serah terima shift.
+<b>Perilaku:</b> tiket baru muncul tanpa reload. Timer berubah warna bila lewat target. Suhu di luar batas (chiller 0–5 °C, freezer &lt; −15 °C) diberi label "cek".</p>
+
+<!-- ============================ B4 KASIR ============================ -->
+<h2 id="b4">B4 · Kasir &amp; pembayaran</h2>
+<p class="meta">peran: kasir, manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=cashier</div>
+  <div class="pad">
+    <div class="row-s"><span class="tag">Shift pagi · dibuka 10.02 · kas awal Rp 500.000</span><span class="grow"></span><span class="btn g sm">Kas masuk</span><span class="btn g sm">Kas keluar</span><span class="btn sm">Tutup kasir</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Tagihan terbuka</div><table class="wt"><tr><th>Meja / kode</th><th>Item</th><th class="r">Total</th><th>Status</th><th></th></tr><tr><td>Meja 4</td><td>4</td><td class="r">235.750</td><td><span class="tag">Belum bayar</span></td><td><span class="btn sm">Bayar</span></td></tr><tr><td>Meja 6</td><td>3</td><td class="r">182.000</td><td><span class="tag">Split 2</span></td><td><span class="btn sm">Bayar</span></td></tr><tr><td>KZ-7F2A</td><td>3</td><td class="r">203.550</td><td><span class="tag">Pending</span></td><td><span class="btn sm">Cek</span></td></tr></table></div>
+      <div class="bx" style="width:420px"><div class="meta">Layar bayar — Meja 4</div>
+        <div class="row-s" style="margin-top:6px"><span class="chip on">Tunai</span><span class="chip">QRIS</span><span class="chip">Kartu</span><span class="chip">E-wallet</span></div>
+        <div class="grid2" style="margin-top:8px">
+          <div class="col-s"><span class="small">Tunai</span><div class="inp">Rp 200.000</div></div>
+          <div class="col-s"><span class="small">QRIS</span><div class="inp">Rp 35.750</div></div>
+        </div>
+        <div class="row-s" style="margin-top:8px"><span class="small grow">Poin member</span><div class="inp" style="width:100px">200</div></div>
+        <div class="row-s"><span class="small grow">Voucher</span><div class="inp" style="width:150px">KIZUNA10</div><span class="btn g sm">Pakai</span></div>
+        <hr class="sep">
+        <div class="row-s" style="justify-content:space-between"><span class="small">Total</span><b class="small">Rp 235.750</b></div>
+        <div class="row-s" style="justify-content:space-between"><span class="small muted">Dibayar</span><span class="small">Rp 235.750</span></div>
+        <div class="row-s" style="justify-content:space-between"><span class="small muted">Kembali</span><span class="small">Rp 0</span></div>
+        <div class="btn wide" style="margin-top:10px">Selesaikan pembayaran</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Void &amp; refund</div><table class="wt"><tr><th>Jenis</th><th>Kode</th><th class="r">Nilai</th><th>Status</th></tr><tr><td>Void</td><td>#T-117</td><td class="r">320.000</td><td><span class="tag">Menunggu manajer</span></td></tr><tr><td>Refund</td><td>KZ-6B11</td><td class="r">118.000</td><td><span class="tag">Disetujui</span></td></tr></table></div>
+      <div class="bx grow"><div class="meta">Rekap shift</div><div class="row-s" style="justify-content:space-between"><span class="small">Tunai</span><span class="small">Rp 4.120.000</span></div><div class="row-s"><span class="small">QRIS</span><span class="small">Rp 9.880.000</span></div><div class="row-s"><span class="small">Kartu</span><span class="small">Rp 3.240.000</span></div><div class="row-s"><span class="small muted">Struk terakhir</span><span class="btn g sm">Cetak ulang</span></div></div>
+      <div class="bx" style="width:300px"><div class="meta">Petty cash &amp; setoran</div><div class="row-s"><span class="small grow">Kas keluar</span><div class="inp" style="width:90px">Rp 50.000</div></div><div class="small muted">Catatan: beli gas</div><div class="row-s" style="margin-top:6px"><span class="small grow">Setoran bank</span><div class="inp" style="width:90px">Rp 4 jt</div></div><div class="btn g sm" style="margin-top:6px">Catat setoran</div></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> status shift, tagihan terbuka, layar bayar (metode campuran, poin, voucher), rekap shift, cetak ulang struk, petty cash, setoran, daftar void/refund.
+<b>Perilaku:</b> void/refund butuh persetujuan manajer atau finance. Pembayaran campuran: jumlah dua metode harus sama dengan total.</p>
+
+<!-- ============================ B5 FINANCE ============================ -->
+<h2 id="b5">B5 · Laporan keuangan</h2>
+<p class="meta">peran: finance, manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=finance</div>
+  <div class="pad">
+    <div class="row-s" style="justify-content:space-between"><b>Laporan keuangan — Desember 2026</b><div class="row-s"><span class="inp" style="width:150px">1–13 Des 2026</span><span class="btn g sm">Ekspor jurnal CSV</span></div></div>
+    <div class="grid5" style="margin-top:10px">
+      <div class="kpi"><span class="small muted">Penjualan</span><b>Rp 248 jt</b></div>
+      <div class="kpi"><span class="small muted">HPP</span><b>Rp 96 jt</b><span class="small">38,7%</span></div>
+      <div class="kpi"><span class="small muted">Margin kotor</span><b>Rp 152 jt</b><span class="small">61,3%</span></div>
+      <div class="kpi"><span class="small muted">Waste</span><b>Rp 3,4 jt</b><span class="small">1,4%</span></div>
+      <div class="kpi"><span class="small muted">Laba bersih</span><b>Rp 41 jt</b><span class="small">setelah pajak</span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Rekonsiliasi per metode</div><table class="wt"><tr><th>Metode</th><th class="r">Sistem</th><th class="r">Aktual</th><th class="r">Selisih</th></tr><tr><td>Tunai</td><td class="r">42.120.000</td><td class="r">42.100.000</td><td class="r">−20.000</td></tr><tr><td>QRIS</td><td class="r">148.880.000</td><td class="r">148.880.000</td><td class="r">0</td></tr><tr><td>Kartu</td><td class="r">57.240.000</td><td class="r">57.240.000</td><td class="r">0</td></tr></table></div>
+      <div class="bx" style="width:360px"><div class="meta">Pajak &amp; service</div><div class="row-s small"><span class="grow">PB1 10%</span><span>Rp 22,5 jt</span></div><div class="row-s small"><span class="grow">Service 5%</span><span>Rp 11,2 jt</span></div><div class="row-s small"><span class="grow">PPh final</span><span>Rp 2,4 jt</span></div><hr class="sep"><div class="meta">Umur hutang supplier</div><div class="row-s small"><span class="grow">0–30 hari</span><span>Rp 18 jt</span></div><div class="row-s small"><span class="grow">31–60 hari</span><span>Rp 4 jt</span></div><div class="row-s small"><span class="grow">&gt; 60 hari</span><span>Rp 0</span></div></div>
+    </div>
+    <div class="bx" style="margin-top:10px"><div class="meta">Persetujuan</div><table class="wt"><tr><th>Jenis</th><th>Kode</th><th>Oleh</th><th class="r">Nilai</th><th>Aksi</th></tr><tr><td>Void</td><td>#T-117</td><td>Kasir Dita</td><td class="r">320.000</td><td><span class="btn sm">Setujui</span> <span class="btn g sm">Tolak</span></td></tr><tr><td>PO</td><td>PO-0912</td><td>Inventory Bagas</td><td class="r">8.400.000</td><td><span class="btn sm">Setujui</span> <span class="btn g sm">Tolak</span></td></tr></table></div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> rentang tanggal, ekspor CSV, 5 KPI, rekonsiliasi kas per metode, pajak &amp; service, umur hutang supplier, daftar persetujuan.
+<b>Perilaku:</b> selisih ≠ 0 diberi label merah dan wajib catatan.</p>
+
+<!-- ============================ B6 INVENTORY ============================ -->
+<h2 id="b6">B6 · Inventory &amp; PO</h2>
+<p class="meta">peran: inventory, manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=inventory</div>
+  <div class="pad-s">
+    <div class="row-s"><span class="chip on">Stok</span><span class="chip">Pergerakan</span><span class="chip">Batch &amp; expired</span><span class="chip">PO</span><span class="chip">Supplier</span><span class="chip">Opname</span><span class="chip">Selisih</span><span class="chip">Budget</span><span class="grow"></span><span class="btn sm">Buat PO</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Stok bahan</div><table class="wt"><tr><th>Bahan</th><th class="r">Stok</th><th class="r">Minimum</th><th>Batch</th><th>Harga terakhir</th><th>Status</th></tr><tr><td>Beras Jepang</td><td class="r">48 kg</td><td class="r">20 kg</td><td>2 lot</td><td>Rp 32.000/kg</td><td><span class="tag">Aman</span></td></tr><tr><td>Salmon</td><td class="r">6 kg</td><td class="r">10 kg</td><td>1 lot · exp 16/12</td><td>Rp 210.000/kg</td><td><span class="tag">Menipis</span></td></tr><tr><td>Kombu</td><td class="r">1,2 kg</td><td class="r">2 kg</td><td>1 lot</td><td>Rp 180.000/kg</td><td><span class="tag">Menipis</span></td></tr></table></div>
+      <div class="bx" style="width:400px"><div class="meta">Buat PO — PO-0913</div><div class="row-s" style="margin-top:6px"><span class="small">Supplier</span><div class="inp grow">PT Laut Segar ▾</div></div><div class="row-s"><span class="small">Perkiraan datang</span><div class="inp grow">2026-12-16</div></div><table class="wt" style="margin-top:6px"><tr><th>Bahan</th><th class="r">Qty</th><th class="r">Harga</th></tr><tr><td>Salmon</td><td class="r">20 kg</td><td class="r">4.200.000</td></tr><tr><td>Kombu</td><td class="r">3 kg</td><td class="r">540.000</td></tr></table><div class="row-s" style="justify-content:space-between;margin-top:6px"><span class="small">Total</span><b class="small">Rp 4.740.000</b></div><div class="btn wide" style="margin-top:8px">Kirim untuk persetujuan</div><div class="small muted" style="margin-top:6px">Di atas Rp 10 juta → tanda tangan owner.</div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Penerimaan barang (dialog)</div><div class="row-s"><div class="col-s grow"><span class="small">Bahan diterima</span><div class="inp">Salmon · 12 dari 20 kg</div></div><div class="col-s grow"><span class="small">Nomor lot</span><div class="inp">LOT-20261214-01</div></div><div class="col-s grow"><span class="small">Kedaluwarsa</span><div class="inp">2026-12-20</div></div></div><div class="row-s" style="margin-top:6px"><span class="tag">Status PO menjadi partial</span><span class="btn g sm">Lampirkan invoice</span></div></div>
+      <div class="bx" style="width:360px"><div class="meta">Selisih teori vs aktual</div><table class="wt"><tr><th>Bahan</th><th class="r">Teori</th><th class="r">Aktual</th><th class="r">Selisih</th></tr><tr><td>Salmon</td><td class="r">7,2</td><td class="r">6,0</td><td class="r">−1,2</td></tr><tr><td>Beras</td><td class="r">50</td><td class="r">48</td><td class="r">−2</td></tr></table></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> tab stok/pergerakan/batch/PO/supplier/opname/selisih/budget, tabel stok dengan status, formulir PO, dialog penerimaan (lot, expired, sebagian), invoice, laporan selisih.
+<b>Keadaan:</b> stok kosong, PO belum disetujui, barang kedaluwarsa (label merah).</p>
+
+<!-- ============================ B7 MANAJER ============================ -->
+<h2 id="b7">B7 · Manajemen outlet</h2>
+<p class="meta">peran: manajer</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=manager</div>
+  <div class="pad-s">
+    <div class="row-s"><span class="chip on">Approval</span><span class="chip">Jadwal</span><span class="chip">Checklist</span><span class="chip">Logbook</span><span class="chip">Pengumuman</span><span class="chip">Aset</span><span class="chip">Komplain</span><span class="chip">Analitik menu</span><span class="chip">Laporan jam &amp; meja</span><span class="chip">Penilaian staf</span><span class="chip">Denah meja</span><span class="chip">Target</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Jadwal shift minggu ini</div><table class="wt"><tr><th>Staf</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th></tr><tr><td>Rina</td><td><span class="tag">Pagi</span></td><td><span class="tag">Pagi</span></td><td><span class="tag">Libur</span></td><td><span class="tag">Sore</span></td><td><span class="tag">Sore</span></td></tr><tr><td>Dita</td><td><span class="tag">Sore</span></td><td><span class="tag">Sore</span></td><td><span class="tag">Sore</span></td><td><span class="tag">Libur</span></td><td><span class="tag">Pagi</span></td></tr><tr><td>Bagas</td><td><span class="tag">Pagi</span></td><td><span class="tag">Libur</span></td><td><span class="tag">Pagi</span></td><td><span class="tag">Pagi</span></td><td><span class="tag">Pagi</span></td></tr></table><div class="row-s" style="margin-top:6px"><span class="btn g sm">Terbitkan jadwal</span><span class="btn g sm">Tukar shift (2)</span></div></div>
+      <div class="bx" style="width:380px"><div class="meta">Denah meja</div><div class="grid3" style="margin-top:6px"><div class="bx flat center small">M1 · 2</div><div class="bx flat center small">M2 · 2</div><div class="bx flat center small">M3 · 4</div><div class="bx flat center small">M4 · 4</div><div class="bx flat center small">M5 · 6</div><div class="bx flat center small">M6 · 2</div></div><div class="row-s" style="margin-top:6px"><span class="small muted">Klik meja untuk ubah nama &amp; kursi</span></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Analitik menu</div><table class="wt"><tr><th>Menu</th><th class="r">Terjual</th><th class="r">Margin</th><th>Status</th></tr><tr><td>Ramen Shoyu</td><td class="r">412</td><td class="r">62%</td><td><span class="tag">Bintang</span></td></tr><tr><td>Otoro Nigiri</td><td class="r">58</td><td class="r">71%</td><td><span class="tag">Margin tinggi</span></td></tr><tr><td>Matcha Latte</td><td class="r">9</td><td class="r">40%</td><td><span class="tag">Tanpa penjualan</span></td></tr></table><div class="btn g sm" style="margin-top:6px">Ekspor CSV</div></div>
+      <div class="bx" style="width:340px"><div class="meta">Komplain pelanggan</div><div class="bx flat small" style="margin-top:6px">Meja 6 · "Ramen kurang hangat" · <span class="tag">Baru</span></div><div class="bx flat small" style="margin-top:6px">KZ-6B11 · "Pesanan telat" · <span class="tag">Dijawab</span></div><div class="meta" style="margin-top:8px">Target harian</div><div class="row-s small"><span class="grow">Rp 24,8 jt / 30 jt</span><span>83%</span></div><div class="row-s small"><span class="grow">Tamu 412 / 450</span><span>92%</span></div></div>
+    </div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> 12 sub-modul manajer (tab), tabel jadwal + terbitkan, denah meja, analitik menu, komplain, target. Penilaian staf dan logbook berisi formulir dengan catatan dan skor 1–5.</p>
+
+<!-- ============================ B8 SELF-SERVICE ============================ -->
+<h2 id="b8">B8 · Self-service saya</h2>
+<p class="meta">peran: semua staf</p>
+<div class="scroll"><div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> /id/staff?tab=selfsvc</div>
+  <div class="pad-s">
+    <div class="row-s"><span class="chip on">Presensi</span><span class="chip">Cuti</span><span class="chip">Slip gaji</span><span class="chip">Profil</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx" style="width:360px"><div class="meta">Presensi hari ini</div><div class="row-s" style="justify-content:space-between;margin-top:6px"><span class="small">Masuk</span><b class="small">09.58</b></div><div class="row-s" style="justify-content:space-between"><span class="small">Pulang</span><span class="small muted">—</span></div><div class="row-s" style="margin-top:8px"><span class="btn grow">Absen masuk</span><span class="btn g grow">Absen pulang</span></div><div class="small muted" style="margin-top:6px">Lokasi: Gion · jarak 24 m (dalam radius)</div></div>
+      <div class="bx grow"><div class="meta">Riwayat 7 hari</div><table class="wt"><tr><th>Tanggal</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr><tr><td>13 Des</td><td>09.58</td><td>—</td><td><span class="tag">Hadir</span></td></tr><tr><td>12 Des</td><td>09.55</td><td>18.02</td><td><span class="tag">Hadir</span></td></tr><tr><td>11 Des</td><td>10.12</td><td>18.05</td><td><span class="tag">Terlambat</span></td></tr></table></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="bx grow"><div class="meta">Cuti</div><div class="row-s small"><span class="grow">Saldo cuti</span><span>8 hari</span></div><div class="row-s" style="margin-top:6px"><div class="inp grow">Tanggal mulai</div><div class="inp grow">Tanggal selesai</div><div class="inp" style="width:130px">Jenis ▾</div><span class="btn g sm">Ajukan</span></div><div class="small muted" style="margin-top:6px">1 pengajuan menunggu persetujuan HRD.</div></div>
+      <div class="bx" style="width:380px"><div class="meta">Slip gaji terakhir</div><div class="row-s small"><span class="grow">November 2026</span><span class="btn g sm">Lihat</span><span class="btn g sm">Cetak</span></div><div class="row-s small"><span class="grow muted">Gaji pokok</span><span>Rp 4.500.000</span></div><div class="row-s small"><span class="grow muted">Tunjangan</span><span>Rp 750.000</span></div><div class="row-s small"><span class="grow muted">PPh 21 + BPJS</span><span>− Rp 320.000</span></div><div class="row-s small"><b class="grow">Diterima</b><b>Rp 4.930.000</b></div></div>
+    </div>
+    <div class="bx dash small" style="margin-top:10px">Keadaan: belum ada slip → "Slip gaji periode ini belum diterbitkan HRD." Absen di luar radius → tombol mati + pesan jarak.</div>
+  </div>
+</div></div>
+<p class="note"><b>Isi wajib:</b> tombol absen masuk/pulang + lokasi, riwayat 7 hari, saldo cuti + formulir, slip gaji (rincian + cetak), profil.</p>
+
+<!-- ============================ B9 JADWAL & PIN ============================ -->
+<h2 id="b9">B9 · Jadwal saya &amp; ganti PIN</h2>
+<div class="row scroll">
+  <div class="frame" style="width:700px">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> ?tab=schedule</div>
+    <div class="pad">
+      <div class="row-s" style="justify-content:space-between"><b class="small">Jadwal saya — minggu ini</b><div class="row-s"><span class="chip small">‹</span><span class="chip small">›</span></div></div>
+      <div class="grid4" style="margin-top:10px">
+        <div class="bx flat small center">Sen<br><span class="tag">Pagi 10–18</span></div>
+        <div class="bx flat small center">Sel<br><span class="tag">Pagi 10–18</span></div>
+        <div class="bx flat small center">Rab<br><span class="tag">Libur</span></div>
+        <div class="bx flat small center">Kam<br><span class="tag">Sore 14–22</span></div>
+      </div>
+      <div class="row-s" style="margin-top:10px"><span class="btn g sm">Ajukan tukar shift</span><span class="small muted">Tukar shift menunggu persetujuan manajer.</span></div>
+      <div class="bx dash small" style="margin-top:10px">Keadaan: jadwal belum diterbitkan → "Jadwal minggu ini belum terbit."</div>
+    </div>
+  </div>
+  <div class="frame" style="width:440px">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> ?tab=pin</div>
+    <div class="pad">
+      <div class="meta">Ganti PIN</div>
+      <div class="col-s" style="margin-top:8px"><span class="small">PIN lama</span><div class="inp">••••••</div></div>
+      <div class="col-s"><span class="small">PIN baru (6 digit)</span><div class="inp">••••••</div></div>
+      <div class="col-s"><span class="small">Ulangi PIN baru</span><div class="inp">••••••</div></div>
+      <div class="btn wide" style="margin-top:10px">Simpan PIN</div>
+      <div class="bx dash small" style="margin-top:8px">Galat: PIN lama salah (sisa percobaan), PIN baru lemah (berulang/berurutan), PIN tidak sama.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="sep">
+<p class="note"><a href="pelanggan.html">← Situs pelanggan</a> · <a href="index.html">Ikhtisar</a> · <a href="hq.html">Portal HQ →</a></p>
+</div>
+</body>
+</html>

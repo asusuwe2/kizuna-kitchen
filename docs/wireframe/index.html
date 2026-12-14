@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Wireframe Kizuna Kitchen — ikhtisar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<h1>Wireframe Kizuna Kitchen</h1>
+<p class="meta">Desain kasar (low fidelity) · 27 layar · 3 area · dibuat dari rute dan komponen proyek ini</p>
+
+<p class="note">
+Wireframe ini menggambarkan susunan layar, isi, dan perilaku tiap halaman.
+Warna, foto, dan animasi belum final. Semua label memakai istilah yang sama dengan aplikasi.
+</p>
+
+<div class="legend">
+  <span><i class="sw" style="background:#faf9f6"></i> kotak abu = panel/kartu</span>
+  <span><i class="sw" style="background:repeating-linear-gradient(45deg,#efece6,#efece6 4px,#e5e2da 4px,#e5e2da 9px)"></i> kotak garis putus-putus = gambar/foto</span>
+  <span><i class="sw" style="background:#dedad2"></i> garis abu = teks</span>
+  <span><i class="sw" style="background:#55524b"></i> kotak gelap = tombol utama</span>
+  <span><i class="sw" style="border-style:dashed;background:#fff"></i> garis putus = keadaan kosong/opsional</span>
+</div>
+
+<h2>Halaman wireframe</h2>
+<div class="maps">
+  <div class="mapbox"><b><a href="pelanggan.html">1. Situs pelanggan</a></b>15 layar · beranda, menu, keranjang, checkout, status pesanan, akun, login, koki, circle, halal, outlet, login staf</div>
+  <div class="mapbox"><b><a href="staf.html">2. Portal staf outlet</a></b>9 layar · ringkasan, POS &amp; meja, kitchen display, kasir, laporan keuangan, inventory &amp; PO, manajemen outlet, self-service, jadwal, ganti PIN</div>
+  <div class="mapbox"><b><a href="hq.html">3. Portal pusat (HQ)</a></b>3 layar · owner, HRD, marketing</div>
+</div>
+
+<h2>Peta layar (sitemap)</h2>
+<div class="frame desk">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> peta navigasi</div>
+  <div class="pad">
+    <div class="row">
+      <div class="bx grow">
+        <div class="meta">Publik / pelanggan (3 bahasa)</div>
+        <div class="col-s" style="margin-top:8px">
+          <div class="bx flat">Beranda <span class="tag">/</span></div>
+          <div class="bx flat">Menu <span class="tag">/menu</span></div>
+          <div class="bx flat">Koki <span class="tag">/chefs</span></div>
+          <div class="bx flat">Kizuna Circle <span class="tag">/circle</span></div>
+          <div class="bx flat">Halal <span class="tag">/halal</span></div>
+          <div class="bx flat">Outlet <span class="tag">/outlets</span></div>
+          <div class="bx flat">Masuk / daftar <span class="tag">/login</span></div>
+          <div class="bx flat">Akun <span class="tag">/account</span></div>
+          <div class="bx flat">Pesanan saya <span class="tag">/orders</span></div>
+          <div class="bx flat">Status pesanan <span class="tag">/order/[id]</span></div>
+          <div class="bx dash small">Keranjang (drawer) · Checkout (dialog)</div>
+        </div>
+      </div>
+      <div class="bx grow">
+        <div class="meta">Portal staf outlet</div>
+        <div class="col-s" style="margin-top:8px">
+          <div class="bx flat">Login staf <span class="tag">/staff/login</span></div>
+          <div class="bx flat">Ringkasan outlet <span class="tag">/staff?tab=dashboard</span></div>
+          <div class="bx flat">POS &amp; meja <span class="tag">?tab=pos</span></div>
+          <div class="bx flat">Kitchen display <span class="tag">?tab=kds</span></div>
+          <div class="bx flat">Kasir &amp; pembayaran <span class="tag">?tab=cashier</span></div>
+          <div class="bx flat">Laporan keuangan <span class="tag">?tab=finance</span></div>
+          <div class="bx flat">Inventory &amp; PO <span class="tag">?tab=inventory</span></div>
+          <div class="bx flat">Manajemen outlet <span class="tag">?tab=manager</span></div>
+          <div class="bx flat">Self-service saya <span class="tag">?tab=selfsvc</span></div>
+          <div class="bx flat">Jadwal saya <span class="tag">?tab=schedule</span></div>
+          <div class="bx flat">Ganti PIN <span class="tag">?tab=pin</span></div>
+        </div>
+      </div>
+      <div class="bx grow">
+        <div class="meta">Portal pusat</div>
+        <div class="col-s" style="margin-top:8px">
+          <div class="bx flat">Owner <span class="tag">/owner</span></div>
+          <div class="bx flat">HRD <span class="tag">/hrd</span></div>
+          <div class="bx flat">Marketing <span class="tag">/marketing</span></div>
+        </div>
+        <hr class="sep">
+        <div class="meta">Komponen global</div>
+        <div class="col-s" style="margin-top:8px">
+          <div class="bx flat small">Header + menu bahasa (id/en/ja) + tema</div>
+          <div class="bx flat small">Footer + newsletter</div>
+          <div class="bx flat small">Toast (sonner) · dialog · drawer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Dasar desain yang dipakai</h2>
+<div class="grid2">
+  <div class="bx">
+    <div class="meta">Warna (dari <code>app/globals.css</code>)</div>
+    <table class="wt" style="margin-top:8px">
+      <tr><th>Token</th><th>Terang</th><th>Gelap</th><th>Dipakai untuk</th></tr>
+      <tr><td>background</td><td>#f7f5f0</td><td>#121212</td><td>kanvas halaman</td></tr>
+      <tr><td>card</td><td>#fffdf8</td><td>#1a1917</td><td>kartu, panel</td></tr>
+      <tr><td>primary</td><td>#2b3a67</td><td>#3f5285</td><td>tombol utama, tautan aktif</td></tr>
+      <tr><td>accent</td><td>#8b5a2b</td><td>#c9a27a</td><td>label halal, harga, aksen</td></tr>
+      <tr><td>destructive</td><td>#b0302e</td><td>#d9514c</td><td>void, refund, hapus</td></tr>
+      <tr><td>matcha</td><td>#4a6741</td><td>#8fae7f</td><td>status sial/aman, tiket siap</td></tr>
+      <tr><td>vermilion</td><td>#c83836</td><td>#d9514c</td><td>badge promo, peringatan stok</td></tr>
+    </table>
+  </div>
+  <div class="bx">
+    <div class="meta">Ukuran dan sudut</div>
+    <div class="col-s" style="margin-top:8px">
+      <div class="bx flat small">Radius dasar <b>12px</b> (kartu), 6px (tombol/input), 99px (chip)</div>
+      <div class="bx flat small">Font: Noto Sans JP (UI), Shippori Mincho (judul), Cormorant Garamond (angka/harga)</div>
+      <div class="bx flat small">Breakpoint: <b>360–430</b> ponsel · <b>768</b> tablet · <b>1024</b> · <b>1280</b> desktop</div>
+      <div class="bx flat small">Lebar isi maksimum 1200px, jarak tepi 20px (ponsel), 40px (desktop)</div>
+      <div class="bx flat small">Tinggi header 68px, mengecil saat scroll (desktop)</div>
+      <div class="bx flat small">Target sentuh minimum 44×44px</div>
+    </div>
+  </div>
+</div>
+
+<h2>Keadaan (state) yang wajib ada</h2>
+<div class="grid4">
+  <div class="bx flat small"><b>Kosong</b><br>keranjang kosong, belum ada pesanan, tiket dapur habis, PO kosong, slip gaji belum terbit</div>
+  <div class="bx flat small"><b>Memuat</b><br>skeleton kartu menu, tabel KPI, daftar tiket (tanpa spinner penuh layar)</div>
+  <div class="bx flat small"><b>Galat</b><br>API mati (500), sesi habis (401 → ke halaman masuk), jaringan putus (banner coba lagi)</div>
+  <div class="bx flat small"><b>Berhasil</b><br>toast singkat + perubahan status langsung terlihat (tanpa reload)</div>
+</div>
+
+<h2>Catatan aksesibilitas</h2>
+<div class="bx small">
+  Tema gelap adalah bawaan (brand), tema terang tersedia lewat tombol di header.
+  Ada mode kontras tinggi dan mode tenang (animasi mati) di pengaturan tampilan.
+  Setiap tombol ikon punya label <code>aria-label</code>. Fokus keyboard terlihat (cincin 2px).
+  Status tidak boleh hanya dibedakan warna: selalu ada teks status (mis. "Siap diantar", "Stok menipis").
+</div>
+
+</div>
+</body>
+</html>

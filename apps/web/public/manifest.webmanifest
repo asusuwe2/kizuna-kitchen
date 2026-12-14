@@ -1,0 +1,19 @@
+{
+  "name": "Kizuna Kitchen — A Bond Through Every Taste",
+  "short_name": "Kizuna",
+  "description": "Restoran Jepang halal dengan 15 outlet di Jabodetabek.",
+  "lang": "id",
+  "start_url": "/id",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#B83232",
+  "icons": [
+    {
+      "src": "/brand/Kizuna Kitchen Logo Light.png",
+      "sizes": "338x338",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
