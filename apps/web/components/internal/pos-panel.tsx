@@ -26,7 +26,7 @@ const STATUS: Record<string, { label: string; tone: 'default' | 'gold' | 'lilac'
 };
 
 export function PosPanel2() {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const [selected, setSelected] = useState('T3');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
@@ -58,7 +58,19 @@ export function PosPanel2() {
     .filter((menu) => (category === 'all' ? true : menu.cat === category))
     .filter((menu) => menu.name.id.toLowerCase().includes(query.toLowerCase()) || menu.name.ja.includes(query));
 
-  if (!board) return <Empty title="Memuat POS…" body="Data meja dan pesanan sedang diambil dari API outlet." />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat POS" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat POS…" body="Data meja dan pesanan sedang diambil dari API outlet." />;
+  }
 
   const order = board.pos.find((row) => row.table === selected && !['paid', 'void'].includes(row.status));
   const table = board.tables.find((row) => row.id === selected);

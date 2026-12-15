@@ -36,7 +36,7 @@ function qrPattern(seed: string) {
 }
 
 export function SelfExtras({ scheduleOnly = false }: { scheduleOnly?: boolean }) {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const staff = useStaff((state) => state.staff);
 
   const person = useMemo(() => board?.staff.find((row) => row.id === staff?.sub) ?? board?.staff[0], [board, staff?.sub]);
@@ -54,7 +54,20 @@ export function SelfExtras({ scheduleOnly = false }: { scheduleOnly?: boolean })
     };
   }, [person?.id]);
 
-  if (!board || !person) return <Empty title="Memuat data karyawan…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat data karyawan" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat data karyawan…" />;
+  }
+  if (!person) return <Empty title="Memuat data karyawan…" />;
 
   const latest = slips[0];
   const net = latest?.netPay ?? person.baseSalary + 450_000 - 180_000;

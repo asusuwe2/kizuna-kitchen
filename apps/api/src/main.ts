@@ -16,8 +16,8 @@ async function bootstrap() {
   app.useWebSocketAdapter(new IoAdapter(app));
 
   const port = Number(process.env.PORT || process.env.API_PORT || 4000) || 4000;
-  // Railway dan hosting lain memakai HOST=0.0.0.0; dev tetap di loopback.
-  const host = process.env.HOST ?? '127.0.0.1';
+  // Railway dan hosting lain memakai HOST=0.0.0.0; dev tetap di loopback via HOST di .env.
+  const host = process.env.HOST ?? '0.0.0.0';
   await app.listen(port, host);
   console.log(`Kizuna API listening on http://${host}:${port}/v1 (pid ${process.pid})`);
   console.log(`[kizuna:data] Data lokal: ${storeDir()}`);

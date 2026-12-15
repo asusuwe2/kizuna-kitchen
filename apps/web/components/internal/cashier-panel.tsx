@@ -8,7 +8,7 @@ import { Btn, Empty, Field, Modal, Panel, Pill, SelectInput, Stat, Table, TextIn
 import { CashierRedeem, CashierShiftTools, CashierSplitPayment } from './floor-extras';
 
 export function CashierPanel() {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const [openModal, setOpenModal] = useState(false);
   const [float, setFloat] = useState(500_000);
   const [closeModal, setCloseModal] = useState(false);
@@ -30,7 +30,19 @@ export function CashierPanel() {
   const [refundAmount, setRefundAmount] = useState(0);
   const [refundReason, setRefundReason] = useState('Komplain tamu');
 
-  if (!board) return <Empty title="Memuat kasir…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat kasir" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat kasir…" />;
+  }
 
   const session = board.cash.session;
   const totals = board.cash.totals;

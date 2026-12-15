@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 type Tab = 'overview' | 'outlets' | 'menu' | 'access' | 'approvals' | 'consolidation' | 'po' | 'customers';
 
 export function OwnerPanel() {
-  const { board, act } = useHq();
+  const { board, loading, error, reload, act } = useHq();
   const [tab, setTab] = useState<Tab>('overview');
   const [presentation, setPresentation] = useState(false);
   const [search, setSearch] = useState('');
@@ -49,7 +49,19 @@ export function OwnerPanel() {
     return board.kpis.filter((row) => `${row.name} ${row.city} ${row.manager} ${row.code}`.toLowerCase().includes(search.toLowerCase()));
   }, [board, search]);
 
-  if (!board) return <Empty title="Memuat konsol owner…" body="Menarik KPI 15 outlet dan audit HQ." />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat konsol owner" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat konsol owner…" body="Menarik KPI 15 outlet dan audit HQ." />;
+  }
 
   const maxRevenue = Math.max(...board.kpis.map((row) => row.revenue), 1);
   const selectedMenu = board.masterMenu.find((row) => row.id === editMenu);

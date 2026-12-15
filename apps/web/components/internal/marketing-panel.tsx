@@ -8,7 +8,7 @@ import { Btn, Bar, Empty, Field, Modal, Panel, Pill, SelectInput, Stat, Table, T
 type Tab = 'overview' | 'campaigns' | 'promos' | 'reviews' | 'content' | 'events' | 'growth';
 
 export function MarketingPanel() {
-  const { board, act } = useHq();
+  const { board, error, reload, act } = useHq();
   const [tab, setTab] = useState<Tab>('overview');
   const [campaignOpen, setCampaignOpen] = useState(false);
   const [campaignName, setCampaignName] = useState('');
@@ -43,7 +43,19 @@ export function MarketingPanel() {
 
   const bestCampaign = useMemo(() => (board ? board.campaigns.slice().sort((a, b) => b.redemption - a.redemption)[0] : null), [board]);
 
-  if (!board) return <Empty title="Memuat konsol marketing…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat konsol marketing" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat konsol marketing…" />;
+  }
 
   const spentPct = board.budget.total > 0 ? (board.budget.spent / board.budget.total) * 100 : 0;
   const editBlock = board.content.find((row) => row.id === contentEdit);

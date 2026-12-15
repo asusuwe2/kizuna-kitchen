@@ -16,7 +16,7 @@ function ageMinutes(createdAt: string) {
 const STATIONS = ['Semua', 'Ramen', 'Sushi', 'Grill', 'Fryer', 'Pastry', 'Bar'];
 
 export function KdsPanel() {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const [station, setStation] = useState('Semua');
   const [now, setNow] = useState(Date.now());
   const [soldOpen, setSoldOpen] = useState(false);
@@ -39,7 +39,19 @@ export function KdsPanel() {
   const _rank: Record<Ticket['status'], number> = { queued: 0, cooking: 1, ready: 2, served: 3 };
   const tickets = _ticketList.slice().sort((a, b) => _rank[a.status] - _rank[b.status] || a.createdAt.localeCompare(b.createdAt));
 
-  if (!board) return <Empty title="Memuat Kitchen Display…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat Kitchen Display" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat Kitchen Display…" />;
+  }
 
   const active = board.kds.tickets.filter((ticket) => ticket.status !== 'served');
   const ready = board.kds.tickets.filter((ticket) => ticket.status === 'ready');

@@ -13,7 +13,7 @@ import { useStaff } from '@/stores/staff';
 type Tab = 'stock' | 'po' | 'supplier' | 'waste' | 'transfer' | 'opname' | 'budget' | 'recipe' | 'batch' | 'receive';
 
 export function InventoryPanel() {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const staff = useStaff((state) => state.staff);
   const [tab, setTab] = useState<Tab>('stock');
   const [adjustOpen, setAdjustOpen] = useState(false);
@@ -79,7 +79,19 @@ export function InventoryPanel() {
     [board]
   );
 
-  if (!board) return <Empty title="Memuat inventory…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat inventory" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat inventory…" />;
+  }
 
   const canApprove = staff?.role === 'manajer';
 

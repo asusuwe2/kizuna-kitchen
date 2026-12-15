@@ -21,7 +21,7 @@ const STAFF_ROLES = [
 ] as const;
 
 export function HrdPanel() {
-  const { board, act } = useHq();
+  const { board, error, reload, act } = useHq();
   const [tab, setTab] = useState<Tab>('overview');
   const [employeeQuery, setEmployeeQuery] = useState('');
   const [outletFilter, setOutletFilter] = useState('all');
@@ -74,7 +74,19 @@ export function HrdPanel() {
     return `KZ-${short}-${roleMeta.prefix}${String(next).padStart(2, '0')}`;
   }, [board, employeeOutlet, roleMeta.prefix]);
 
-  if (!board) return <Empty title="Memuat konsol HRD…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat konsol HRD" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat konsol HRD…" />;
+  }
 
   const pipeline = STAGES.map((stage) => ({ stage, rows: board.applicants.filter((row) => row.stage === stage) }));
   const active = board.employees.filter((row) => row.status === 'active');

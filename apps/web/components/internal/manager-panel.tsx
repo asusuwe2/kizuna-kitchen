@@ -16,7 +16,7 @@ const SHIFTS: { id: 'pagi' | 'siang' | 'malam'; label: string; time: string }[] 
 ];
 
 export function ManagerPanel() {
-  const { board, act } = useOutletOps();
+  const { board, error, reload, act } = useOutletOps();
   const [tab, setTab] = useState<Tab>('dashboard');
   const [decisionNote, setDecisionNote] = useState('');
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -39,7 +39,19 @@ export function ManagerPanel() {
   const dates = useMemo(() => [...new Set(board?.schedule.map((row) => row.date) ?? [])].sort(), [board]);
   const pending = board?.approvals.filter((row) => row.status === 'pending') ?? [];
 
-  if (!board) return <Empty title="Memuat dashboard manajer…" />;
+  if (!board) {
+    if (error) {
+      return (
+        <div className="space-y-3">
+          <Empty title="Gagal memuat dashboard manajer" body={error} />
+          <div className="flex justify-center">
+            <Btn variant="gold" onClick={() => void reload()}>Coba lagi</Btn>
+          </div>
+        </div>
+      );
+    }
+    return <Empty title="Memuat dashboard manajer…" />;
+  }
 
   const onDuty = board.staff.filter((person) => person.shift === 'pagi');
   const statusCounts = board.tables.reduce<Record<string, number>>((acc, table) => {
