@@ -11,7 +11,7 @@ import { ACCESS_COOKIE, requestCookie, type CookieRequest } from '../common/cook
 import { createDatabase, type Database } from '../db';
 import { orders as ordersTable, orderItems as orderItemsTable, outlets as outletsTable } from '@kizuna/db/schema';
 import { and, eq } from 'drizzle-orm';
-import { canApplyPaymentStatus, type PaymentOrderStatus } from './payment-state';
+import { canApplyPaymentStatus, paymentStatusFromMidtrans, type PaymentOrderStatus } from './payment-state';
 
 interface StoredOrder {
   id: string;
@@ -348,8 +348,11 @@ export class OrdersService {
 
   /** Public, PII-free view used by the payment return page. */
   async status(id: string) {
-    const order = await this.get(id);
+    let order = await this.get(id);
     if (!order) return null;
+    if (order.status === 'pending_payment') {
+      order = (await this.reconcilePendingPayment(order)) ?? order;
+    }
     return {
       id: order.id,
       status: order.status,
@@ -359,6 +362,68 @@ export class OrdersService {
       paymentType: order.paymentType ?? null,
       createdAt: order.createdAt
     };
+  }
+
+  private async reconcilePendingPayment(order: StoredOrder) {
+    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    if (!serverKey) return null;
+
+    const endpoint =
+      process.env.MIDTRANS_IS_PRODUCTION === 'true'
+        ? 'https://api.midtrans.com'
+        : 'https://api.sandbox.midtrans.com';
+
+    let response: Response;
+    try {
+      response = await fetch(`${endpoint}/v2/${encodeURIComponent(order.id)}/status`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`
+        },
+        cache: 'no-store'
+      });
+    } catch (error) {
+      console.error('[kizuna:midtrans] status reconciliation failed', error);
+      return null;
+    }
+
+    if (!response.ok) {
+      console.error('[kizuna:midtrans] status reconciliation returned', response.status);
+      return null;
+    }
+
+    let data: {
+      order_id?: string;
+      gross_amount?: string;
+      transaction_status?: string;
+      fraud_status?: string;
+      payment_type?: string;
+    };
+    try {
+      data = (await response.json()) as typeof data;
+    } catch (error) {
+      console.error('[kizuna:midtrans] status reconciliation returned invalid JSON', error);
+      return null;
+    }
+
+    const gross = Number(data.gross_amount);
+    if (
+      data.order_id !== order.id ||
+      !data.transaction_status ||
+      !Number.isFinite(gross) ||
+      Math.round(gross) !== order.totals.total
+    ) {
+      console.error('[kizuna:midtrans] status reconciliation payload mismatch', {
+        orderId: data.order_id,
+        grossAmount: data.gross_amount,
+        transactionStatus: data.transaction_status
+      });
+      return null;
+    }
+
+    const status = paymentStatusFromMidtrans(data.transaction_status, data.fraud_status);
+    const result = await this.updatePaymentStatus(order.id, status, data.payment_type);
+    return result?.order ?? null;
   }
 
   async listForOutlet(code: string) {

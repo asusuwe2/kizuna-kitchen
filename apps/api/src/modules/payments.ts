@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, HttpException, Injectable, Modul
 import { createHash } from 'node:crypto';
 import { OrdersModule, OrdersService } from './orders';
 import { assertSameOrigin, type CookieRequest } from '../common/cookies';
+import { paymentStatusFromMidtrans } from './payment-state';
 
 interface MidtransNotification {
   order_id: string;
@@ -154,10 +155,7 @@ export class PaymentsService {
       throw new BadRequestException('Nominal notifikasi tidak cocok dengan pesanan.');
     }
 
-    const paid = ['capture', 'settlement'].includes(payload.transaction_status);
-    const challenged = payload.transaction_status === 'capture' && payload.fraud_status === 'challenge';
-    const failed = ['deny', 'cancel', 'expire', 'failure'].includes(payload.transaction_status);
-    const status = paid && !challenged ? 'paid' : failed ? 'cancelled' : 'pending_payment';
+    const status = paymentStatusFromMidtrans(payload.transaction_status, payload.fraud_status);
 
     if (order.status === status) {
       return { received: true, orderId: order.id, status, updated: false };
