@@ -69,7 +69,7 @@ export function CircleView() {
 
           <div className="mt-12 grid gap-px overflow-hidden rounded-[0.4rem] border border-border bg-border text-left sm:grid-cols-3">
             {LADDER.map((item) => (
-              <div key={item.name} className="bg-brand-black/40 px-5 py-6">
+              <div key={item.name} className="bg-card px-5 py-6">
                 <span className="font-serif text-2xl text-gold/25">{item.kanji}</span>
                 <p className="mt-3 font-serif text-[0.95rem] text-foreground">{item.name}</p>
                 <p className="mt-1 text-[0.6rem] tracking-[0.16em] text-foreground/40 uppercase">{item.range} poin</p>
