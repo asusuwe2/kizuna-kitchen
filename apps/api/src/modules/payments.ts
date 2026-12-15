@@ -27,7 +27,7 @@ export class PaymentsService {
   constructor(private readonly orders: OrdersService) {}
 
   private get serverKey() {
-    return process.env.MIDTRANS_SERVER_KEY;
+    return process.env.MIDTRANS_SERVER_KEY?.trim();
   }
 
   private assertConfigured() {

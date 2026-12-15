@@ -365,7 +365,7 @@ export class OrdersService {
   }
 
   private async reconcilePendingPayment(order: StoredOrder) {
-    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim();
     if (!serverKey) return null;
 
     const sandboxEndpoint = 'https://api.sandbox.midtrans.com';
