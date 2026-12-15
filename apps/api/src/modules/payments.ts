@@ -163,8 +163,14 @@ export class PaymentsService {
       return { received: true, orderId: order.id, status, updated: false };
     }
 
-    const updated = await this.orders.updateStatus(order.id, status, payload.payment_type);
-    return { received: true, orderId: order.id, status, updated: Boolean(updated) };
+    const result = await this.orders.updatePaymentStatus(order.id, status, payload.payment_type);
+    if (!result) throw new HttpException('Pesanan tidak ditemukan', 404);
+    return {
+      received: true,
+      orderId: order.id,
+      status: result.order.status,
+      updated: result.updated
+    };
   }
 }
 

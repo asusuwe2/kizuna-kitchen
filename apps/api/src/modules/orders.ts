@@ -11,6 +11,7 @@ import { ACCESS_COOKIE, requestCookie, type CookieRequest } from '../common/cook
 import { createDatabase, type Database } from '../db';
 import { orders as ordersTable, orderItems as orderItemsTable, outlets as outletsTable } from '@kizuna/db/schema';
 import { and, eq } from 'drizzle-orm';
+import { canApplyPaymentStatus, type PaymentOrderStatus } from './payment-state';
 
 interface StoredOrder {
   id: string;
@@ -288,6 +289,49 @@ export class OrdersService {
     this.persistOrders();
     if (status === 'paid') this.notifyPaid(order);
     return order;
+  }
+
+  async updatePaymentStatus(id: string, status: PaymentOrderStatus, paymentType?: string) {
+    if (this.db) {
+      const [row] = await this.db.select().from(ordersTable).where(eq(ordersTable.code, id)).limit(1);
+      if (!row) return null;
+
+      if (!canApplyPaymentStatus(row.status, status)) {
+        const items = await this.db.select().from(orderItemsTable).where(eq(orderItemsTable.orderId, row.id));
+        const outlet = await this.outletById(row.outletId);
+        return { order: this.rowToOrder(row, items, outlet), updated: false };
+      }
+
+      const [updated] = await this.db
+        .update(ordersTable)
+        .set({ status, paymentType: paymentType ?? row.paymentType, updatedAt: new Date() })
+        .where(and(eq(ordersTable.code, id), eq(ordersTable.status, 'pending_payment')))
+        .returning();
+
+      if (!updated) {
+        const [latest] = await this.db.select().from(ordersTable).where(eq(ordersTable.code, id)).limit(1);
+        if (!latest) return null;
+        const items = await this.db.select().from(orderItemsTable).where(eq(orderItemsTable.orderId, latest.id));
+        const outlet = await this.outletById(latest.outletId);
+        return { order: this.rowToOrder(latest, items, outlet), updated: false };
+      }
+
+      const items = await this.db.select().from(orderItemsTable).where(eq(orderItemsTable.orderId, updated.id));
+      const outlet = await this.outletById(updated.outletId);
+      return { order: this.rowToOrder(updated, items, outlet), updated: true };
+    }
+
+    const order = this.orders.get(id);
+    if (!order) return null;
+    if (!canApplyPaymentStatus(order.status, status)) {
+      return { order, updated: false };
+    }
+
+    order.status = status;
+    if (paymentType) order.paymentType = paymentType;
+    this.persistOrders();
+    if (status === 'paid') this.notifyPaid(order);
+    return { order, updated: true };
   }
 
   /** Mengirim pesanan pelanggan yang sudah dibayar ke papan outlet (KDS + POS). */
