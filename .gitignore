@@ -1,0 +1,30 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+.vercel
+*.log
+.kk-*.log
+.DS_Store
+Thumbs.db
+
+coverage/
+playwright-report/
+test-results/
+storybook-static/
+*.tsbuildinfo
+next-env.d.ts
+
+# local demo data (akun & PIN buatan HRD)
+.data/
+
+# local temp
+tmp/
