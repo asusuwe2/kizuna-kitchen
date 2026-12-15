@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BellIcon, IdCardIcon, PrinterIcon, WalletIcon } from 'lucide-react';
 import { useStaff } from '@/stores/staff';
-import type { OutletBoard } from './types';
+import type { OutletBoard, StaffMember } from './types';
 import { useContext } from 'react';
 import { OutletOpsContext, HqContext } from './ops-context';
 import { api } from '@/lib/api';
@@ -49,7 +49,25 @@ export function SelfExtras({ scheduleOnly = false }: { scheduleOnly?: boolean })
   const reload = outletCtx?.reload ?? hqCtx?.reload ?? (async () => {});
   const act = outletCtx?.act ?? hqCtx?.act ?? (async () => null);
 
-  const person = useMemo(() => board?.staff.find((row) => row.id === staff?.sub) ?? board?.staff[0], [board, staff?.sub]);
+  const person = useMemo(() => {
+    const found = board?.staff.find((row) => row.id === staff?.sub);
+    if (found) return found;
+    if (isHq && staff) {
+      return {
+        id: staff.sub,
+        name: staff.staffLabel ?? staff.sub,
+        jabatan: staff.role,
+        role: staff.role,
+        outletCode: staff.outletCode,
+        status: 'active',
+        joinedAt: '-',
+        phone: '',
+        shift: '-',
+        baseSalary: 0
+      } as StaffMember;
+    }
+    return board?.staff[0];
+  }, [board, staff, isHq]);
   const schedule = useMemo(() => board?.schedule.filter((row) => row.employeeId === person?.id) ?? [], [board, person?.id]);
   const pattern = useMemo(() => qrPattern(person?.id ?? 'KZ'), [person?.id]);
   const [slips, setSlips] = useState<MySlip[]>([]);
