@@ -69,8 +69,10 @@ Yang perlu diketahui:
   dijalankan di port lain (mis. 3001), tambahkan origin itu ke `WEB_ORIGIN`
   (dipisah koma).
 - Web memanggil API lewat proxy same-origin `/v1`
-  (`apps/web/app/v1/[...path]/route.ts` → `API_PROXY_TARGET`, default
-  `http://127.0.0.1:4000`), jadi cookie sesi tetap terkirim walau beda port.
+  (`apps/web/app/v1/[...path]/route.ts` → `API_PROXY_TARGET`). Development
+  memakai `http://127.0.0.1:4000`; produksi memakai domain API Railway bila
+  target belum disetel atau masih memakai loopback. Production selalu memakai
+  proxy same-origin agar cookie sesi tidak bergantung pada cookie pihak ketiga.
   Proxy dibaca saat request, jadi host API bisa diganti tanpa build ulang.
 - Isi `SUPABASE_URL`/`DATABASE_URL`, `RESEND_API_KEY`, `MIDTRANS_*`,
   `GOOGLE_CLIENT_*` hanya bila menguji fitur nyata (persistensi, email OTP,
@@ -211,7 +213,8 @@ bun run dev
   hilang saat API restart. Produksi menolak start tanpa `DATABASE_URL`, dan
   mengembalikan 503 bila `RESEND_API_KEY` belum diatur.
 - Web memanggil API lewat `NEXT_PUBLIC_API_URL` (default `/v1`, diteruskan
-  proxy same-origin ke `API_PROXY_TARGET`).
+  proxy same-origin ke `API_PROXY_TARGET`; produksi fallback ke domain API
+  Railway bila target belum disetel).
 
 ## Hosting (Railway)
 

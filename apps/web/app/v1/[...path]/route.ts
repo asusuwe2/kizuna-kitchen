@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { resolveProxyTarget } from './proxy-target';
 
 /**
  * Proxy same-origin /v1 -> NestJS API.
@@ -7,7 +8,7 @@ import type { NextRequest } from 'next/server';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const TARGET = (process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:4000').replace(/\/+$/, '');
+const TARGET = resolveProxyTarget();
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
@@ -31,7 +32,13 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       redirect: 'manual',
       cache: 'no-store'
     });
-  } catch {
+  } catch (error) {
+    console.error('[kizuna:web-proxy] API request failed', {
+      target,
+      method: request.method,
+      path,
+      error
+    });
     return Response.json({ statusCode: 502, message: 'API tidak dapat dihubungi.' }, { status: 502 });
   }
 

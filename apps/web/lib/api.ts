@@ -1,4 +1,9 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? '/v1';
+export function resolveApiBase(env: Record<string, string | undefined> = process.env) {
+  if (env.NODE_ENV === 'production') return '/v1';
+  return env.NEXT_PUBLIC_API_URL?.trim() || '/v1';
+}
+
+export const API_BASE = resolveApiBase();
 
 export class ApiError extends Error {
   constructor(
