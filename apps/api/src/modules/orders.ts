@@ -368,56 +368,60 @@ export class OrdersService {
     const serverKey = process.env.MIDTRANS_SERVER_KEY;
     if (!serverKey) return null;
 
-    const endpoint =
+    const sandboxEndpoint = 'https://api.sandbox.midtrans.com';
+    const productionEndpoint = 'https://api.midtrans.com';
+    const endpoints =
       process.env.MIDTRANS_IS_PRODUCTION === 'true'
-        ? 'https://api.midtrans.com'
-        : 'https://api.sandbox.midtrans.com';
+        ? [productionEndpoint, sandboxEndpoint]
+        : [sandboxEndpoint, productionEndpoint];
 
-    let response: Response;
-    try {
-      response = await fetch(`${endpoint}/v2/${encodeURIComponent(order.id)}/status`, {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`
-        },
-        cache: 'no-store'
-      });
-    } catch (error) {
-      console.error('[kizuna:midtrans] status reconciliation failed', error);
-      return null;
+    let data:
+      | {
+          order_id?: string;
+          gross_amount?: string;
+          transaction_status?: string;
+          fraud_status?: string;
+          payment_type?: string;
+        }
+      | undefined;
+
+    for (const endpoint of endpoints) {
+      let response: Response;
+      try {
+        response = await fetch(`${endpoint}/v2/${encodeURIComponent(order.id)}/status`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`
+          },
+          cache: 'no-store'
+        });
+      } catch (error) {
+        console.error('[kizuna:midtrans] status reconciliation failed', endpoint, error);
+        continue;
+      }
+
+      if (!response.ok) continue;
+      try {
+        data = (await response.json()) as typeof data;
+      } catch (error) {
+        console.error('[kizuna:midtrans] status reconciliation returned invalid JSON', endpoint, error);
+        continue;
+      }
+
+      const gross = Number(data?.gross_amount);
+      if (
+        data?.order_id === order.id &&
+        data.transaction_status &&
+        Number.isFinite(gross) &&
+        Math.round(gross) === order.totals.total
+      ) {
+        break;
+      }
+      data = undefined;
     }
 
-    if (!response.ok) {
-      console.error('[kizuna:midtrans] status reconciliation returned', response.status);
-      return null;
-    }
-
-    let data: {
-      order_id?: string;
-      gross_amount?: string;
-      transaction_status?: string;
-      fraud_status?: string;
-      payment_type?: string;
-    };
-    try {
-      data = (await response.json()) as typeof data;
-    } catch (error) {
-      console.error('[kizuna:midtrans] status reconciliation returned invalid JSON', error);
-      return null;
-    }
-
-    const gross = Number(data.gross_amount);
-    if (
-      data.order_id !== order.id ||
-      !data.transaction_status ||
-      !Number.isFinite(gross) ||
-      Math.round(gross) !== order.totals.total
-    ) {
-      console.error('[kizuna:midtrans] status reconciliation payload mismatch', {
-        orderId: data.order_id,
-        grossAmount: data.gross_amount,
-        transactionStatus: data.transaction_status
-      });
+    if (!data?.transaction_status) {
+      console.error('[kizuna:midtrans] status reconciliation did not find a matching transaction', order.id);
       return null;
     }
 
