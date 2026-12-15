@@ -14,7 +14,7 @@ interface OutletOpsValue {
   act: (action: string, payload?: Record<string, unknown>) => Promise<string | null>;
 }
 
-const OutletOpsContext = createContext<OutletOpsValue | null>(null);
+export const OutletOpsContext = createContext<OutletOpsValue | null>(null);
 
 export function OutletOpsProvider({ children }: { children: ReactNode }) {
   const staff = useStaff((state) => state.staff);
@@ -78,7 +78,7 @@ interface HqValue {
   act: (action: string, payload?: Record<string, unknown>) => Promise<string | null>;
 }
 
-const HqContext = createContext<HqValue | null>(null);
+export const HqContext = createContext<HqValue | null>(null);
 
 export function HqProvider({ children }: { children: ReactNode }) {
   const [board, setBoard] = useState<CentralBoard | null>(null);

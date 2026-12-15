@@ -107,7 +107,7 @@ export function HqShell({ role, title, subtitle, children, variant = 'studio' }:
       { id: 'pin', label: 'Ganti PIN', hint: 'Keamanan akun login', icon: KeyRoundIcon, group: 'saya' }
     ];
     return (
-      <OutletOpsProvider>
+      <HqProvider>
         <StaffConsole
           name={staff.staffLabel ?? staff.sub}
           roleLabel={ROLE_LABEL[staff.role] ?? 'Karyawan'}
@@ -123,7 +123,7 @@ export function HqShell({ role, title, subtitle, children, variant = 'studio' }:
             router.replace('/staff/login');
           }}
         >
-          {hqActive === 'console' && <HqProvider>{children}</HqProvider>}
+          {hqActive === 'console' && children}
           {hqActive === 'selfsvc' && (
             <div className="space-y-4">
               <SelfExtras />
@@ -133,7 +133,7 @@ export function HqShell({ role, title, subtitle, children, variant = 'studio' }:
           {hqActive === 'schedule' && <SelfExtras scheduleOnly />}
           {hqActive === 'pin' && <PinPanel />}
         </StaffConsole>
-      </OutletOpsProvider>
+      </HqProvider>
     );
   }
 

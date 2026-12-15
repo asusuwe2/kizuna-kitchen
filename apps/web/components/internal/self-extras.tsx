@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BellIcon, IdCardIcon, PrinterIcon, WalletIcon } from 'lucide-react';
 import { useStaff } from '@/stores/staff';
-import { useOutletOps } from './ops-context';
+import type { OutletBoard } from './types';
+import { useContext } from 'react';
+import { OutletOpsContext, HqContext } from './ops-context';
 import { api } from '@/lib/api';
 import { Btn, Empty, Panel, Pill, Stat, Table, money, printHtml } from './kit';
 
@@ -36,8 +38,16 @@ function qrPattern(seed: string) {
 }
 
 export function SelfExtras({ scheduleOnly = false }: { scheduleOnly?: boolean }) {
-  const { board, error, reload, act } = useOutletOps();
+  const outletCtx = useContext(OutletOpsContext);
+  const hqCtx = useContext(HqContext);
   const staff = useStaff((state) => state.staff);
+  const isHq = Boolean(hqCtx && !outletCtx);
+  const board = (outletCtx?.board ?? (hqCtx?.board
+    ? ({ staff: hqCtx.board.employees, schedule: [], announcements: [], notifications: [] } as unknown as OutletBoard)
+    : null)) as OutletBoard | null;
+  const error = outletCtx?.error ?? hqCtx?.error ?? null;
+  const reload = outletCtx?.reload ?? hqCtx?.reload ?? (async () => {});
+  const act = outletCtx?.act ?? hqCtx?.act ?? (async () => null);
 
   const person = useMemo(() => board?.staff.find((row) => row.id === staff?.sub) ?? board?.staff[0], [board, staff?.sub]);
   const schedule = useMemo(() => board?.schedule.filter((row) => row.employeeId === person?.id) ?? [], [board, person?.id]);
