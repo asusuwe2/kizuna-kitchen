@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, HttpException, Injectable, Module, Param, Post, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpException, Injectable, Module, Param, Post, Query, Req } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { OrdersModule, OrdersService } from './orders';
 import { assertSameOrigin, type CookieRequest } from '../common/cookies';
@@ -171,7 +171,7 @@ export class PaymentsService {
     };
   }
 
-  async debugStatus(orderId: string) {
+  async debugStatus(orderId: string, token?: string) {
     this.assertConfigured();
     const endpoints =
       process.env.MIDTRANS_IS_PRODUCTION === 'true'
@@ -201,6 +201,32 @@ export class PaymentsService {
       }
     }
 
+    if (token) {
+      const endpoint = 'https://app.sandbox.midtrans.com';
+      try {
+        const response = await fetch(`${endpoint}/snap/v1/transactions/${encodeURIComponent(token)}`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Basic ${Buffer.from(`${this.serverKey}:`).toString('base64')}`
+          },
+          cache: 'no-store'
+        });
+        const text = await response.text();
+        let data: unknown;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+        results.push({ endpoint: `${endpoint}/snap/v1/transactions`, status: response.status, data });
+      } catch (error) {
+        results.push({
+          endpoint: `${endpoint}/snap/v1/transactions`,
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
+    }
+
     return results;
   }
 }
@@ -222,8 +248,8 @@ export class PaymentsController {
   }
 
   @Get('midtrans/debug-status/:orderId')
-  debugStatus(@Param('orderId') orderId: string) {
-    return this.payments.debugStatus(orderId);
+  debugStatus(@Param('orderId') orderId: string, @Query('token') token?: string) {
+    return this.payments.debugStatus(orderId, token);
   }
 }
 
