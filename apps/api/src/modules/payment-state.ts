@@ -20,3 +20,27 @@ export function canApplyPaymentStatus(
 ) {
   return current === 'pending_payment' && current !== next;
 }
+
+export function paymentStatusFromMidtransSnap(
+  statusCode: number,
+  payload: unknown
+): PaymentOrderStatus | null {
+  if (
+    statusCode === 409 &&
+    typeof payload === 'object' &&
+    payload !== null &&
+    'error_messages' in payload &&
+    Array.isArray(payload.error_messages) &&
+    payload.error_messages.some((message) => message === 'transaction has been succeed')
+  ) {
+    return 'paid';
+  }
+
+  if (statusCode !== 200 || typeof payload !== 'object' || payload === null || !('result' in payload)) {
+    return null;
+  }
+  const result = payload.result;
+  if (typeof result !== 'object' || result === null || !('transaction_status' in result)) return null;
+  if (typeof result.transaction_status !== 'string') return null;
+  return paymentStatusFromMidtrans(result.transaction_status);
+}

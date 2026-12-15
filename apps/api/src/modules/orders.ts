@@ -9,9 +9,19 @@ import { readStore, writeStore } from '../common/persist';
 import { roleHasModule } from '../common/rbac-guard';
 import { ACCESS_COOKIE, requestCookie, type CookieRequest } from '../common/cookies';
 import { createDatabase, type Database } from '../db';
-import { orders as ordersTable, orderItems as orderItemsTable, outlets as outletsTable } from '@kizuna/db/schema';
+import {
+  orders as ordersTable,
+  orderItems as orderItemsTable,
+  outlets as outletsTable,
+  payments as paymentsTable
+} from '@kizuna/db/schema';
 import { and, eq } from 'drizzle-orm';
-import { canApplyPaymentStatus, paymentStatusFromMidtrans, type PaymentOrderStatus } from './payment-state';
+import {
+  canApplyPaymentStatus,
+  paymentStatusFromMidtrans,
+  paymentStatusFromMidtransSnap,
+  type PaymentOrderStatus
+} from './payment-state';
 
 interface StoredOrder {
   id: string;
@@ -35,6 +45,7 @@ export class OrdersService {
   private readonly db: Database | null;
   private readonly orders = new Map<string, StoredOrder>();
   private readonly outletIdCache = new Map<string, string>();
+  private readonly midtransTokens = new Map<string, string>();
 
   constructor(private readonly bridge: OutletBridge) {
     const url = process.env.DATABASE_URL;
@@ -334,6 +345,37 @@ export class OrdersService {
     return { order, updated: true };
   }
 
+  async storeMidtransTransaction(orderId: string, token: string) {
+    if (this.db) {
+      const [order] = await this.db.select().from(ordersTable).where(eq(ordersTable.code, orderId)).limit(1);
+      if (!order) throw new BadRequestException('Pesanan tidak ditemukan');
+      await this.db
+        .insert(paymentsTable)
+        .values({
+          orderId: order.id,
+          method: 'midtrans',
+          provider: 'midtrans',
+          midtransId: token,
+          amount: order.total,
+          status: 'pending'
+        })
+        .onConflictDoUpdate({
+          target: paymentsTable.orderId,
+          set: { midtransId: token, status: 'pending', updatedAt: new Date() }
+        });
+      return;
+    }
+    this.midtransTokens.set(orderId, token);
+  }
+
+  private async getMidtransTransaction(orderId: string) {
+    if (!this.db) return this.midtransTokens.get(orderId) ?? null;
+    const [order] = await this.db.select().from(ordersTable).where(eq(ordersTable.code, orderId)).limit(1);
+    if (!order) return null;
+    const [payment] = await this.db.select().from(paymentsTable).where(eq(paymentsTable.orderId, order.id)).limit(1);
+    return payment?.midtransId ?? null;
+  }
+
   /** Mengirim pesanan pelanggan yang sudah dibayar ke papan outlet (KDS + POS). */
   private notifyPaid(order: StoredOrder) {
     if (order.customer.email.endsWith('@kizuna.local')) return;
@@ -367,6 +409,43 @@ export class OrdersService {
   private async reconcilePendingPayment(order: StoredOrder) {
     const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim();
     if (!serverKey) return null;
+
+    const token = await this.getMidtransTransaction(order.id);
+    if (token) {
+      const endpoints =
+        process.env.MIDTRANS_IS_PRODUCTION === 'true'
+          ? ['https://app.midtrans.com', 'https://app.sandbox.midtrans.com']
+          : ['https://app.sandbox.midtrans.com', 'https://app.midtrans.com'];
+      for (const endpoint of endpoints) {
+        try {
+          const response = await fetch(`${endpoint}/snap/v1/transactions/${encodeURIComponent(token)}`, {
+            headers: {
+              Accept: 'application/json',
+              Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`
+            },
+            cache: 'no-store'
+          });
+          const data = (await response.json()) as unknown;
+          const status = paymentStatusFromMidtransSnap(response.status, data);
+          if (status) {
+            const paymentType =
+              typeof data === 'object' &&
+              data !== null &&
+              'result' in data &&
+              typeof data.result === 'object' &&
+              data.result !== null &&
+              'payment_type' in data.result &&
+              typeof data.result.payment_type === 'string'
+                ? data.result.payment_type
+                : undefined;
+            const result = await this.updatePaymentStatus(order.id, status, paymentType);
+            return result?.order ?? null;
+          }
+        } catch (error) {
+          console.error('[kizuna:midtrans] Snap status reconciliation failed', endpoint, error);
+        }
+      }
+    }
 
     const sandboxEndpoint = 'https://api.sandbox.midtrans.com';
     const productionEndpoint = 'https://api.midtrans.com';
