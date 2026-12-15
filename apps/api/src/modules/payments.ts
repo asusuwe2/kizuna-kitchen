@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, HttpException, Injectable, Module, Post, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpException, Injectable, Module, Param, Post, Req } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { OrdersModule, OrdersService } from './orders';
 import { assertSameOrigin, type CookieRequest } from '../common/cookies';
@@ -170,6 +170,39 @@ export class PaymentsService {
       updated: result.updated
     };
   }
+
+  async debugStatus(orderId: string) {
+    this.assertConfigured();
+    const endpoints =
+      process.env.MIDTRANS_IS_PRODUCTION === 'true'
+        ? ['https://api.midtrans.com', 'https://api.sandbox.midtrans.com']
+        : ['https://api.sandbox.midtrans.com', 'https://api.midtrans.com'];
+    const results = [];
+
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(`${endpoint}/v2/${encodeURIComponent(orderId)}/status`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Basic ${Buffer.from(`${this.serverKey}:`).toString('base64')}`
+          },
+          cache: 'no-store'
+        });
+        const text = await response.text();
+        let data: unknown;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+        results.push({ endpoint, status: response.status, data });
+      } catch (error) {
+        results.push({ endpoint, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+
+    return results;
+  }
 }
 
 @Controller('payments')
@@ -186,6 +219,11 @@ export class PaymentsController {
   @Post('midtrans/webhook')
   webhook(@Body() body: MidtransNotification) {
     return this.payments.handleNotification(body);
+  }
+
+  @Get('midtrans/debug-status/:orderId')
+  debugStatus(@Param('orderId') orderId: string) {
+    return this.payments.debugStatus(orderId);
   }
 }
 
